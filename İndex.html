@@ -1,0 +1,1404 @@
+# Eylül İçin Etkileşimli Özür Sitesi
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Eylül İçin</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;700;800&display=swap" rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background-color: #000000;
+            color: #ffffff;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            overflow: hidden;
+            transition: background-color 0.8s ease, color 0.8s ease;
+            position: relative;
+        }
+
+        body.white-mode {
+            background-color: #ffffff;
+            color: #111111;
+        }
+
+        body.sad-mode {
+            background-color: #1e293b;
+            color: #f8fafc;
+        }
+
+        body.broken-phone-mode {
+            background-color: #0f172a;
+            color: #ffffff;
+        }
+
+        /* Sağ Üst Başa Alma / Geri Dönme Butonu ("ya şöyle olsaydı") */
+        .what-if-reset-btn {
+            position: fixed;
+            top: 18px;
+            right: 20px;
+            z-index: 60;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 0.88rem;
+            font-weight: 700;
+            padding: 10px 18px;
+            border-radius: 50px;
+            cursor: pointer;
+            background: rgba(255, 255, 255, 0.12);
+            color: #ffffff;
+            border: 1.5px solid rgba(255, 255, 255, 0.4);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+            transition: all 0.25s ease;
+            display: none;
+            align-items: center;
+            gap: 6px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.25);
+        }
+
+        .what-if-reset-btn.visible {
+            display: inline-flex;
+        }
+
+        .what-if-reset-btn:hover {
+            transform: scale(1.05);
+            background: rgba(255, 255, 255, 0.24);
+            border-color: #ffffff;
+        }
+
+        body.white-mode .what-if-reset-btn {
+            background: rgba(17, 17, 17, 0.78);
+            color: #ffffff;
+            border-color: rgba(17, 17, 17, 0.9);
+        }
+
+        body.white-mode .what-if-reset-btn:hover {
+            background: #e63946;
+            border-color: #e63946;
+        }
+
+        /* Arka Plan Karikatür Çizimleri (Mutlu, Hüzünlü & Masadaki Kırık Telefon Sahneleri) */
+        .bg-illustration {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 1s ease;
+            display: flex;
+            justify-content: center;
+            align-items: flex-end;
+            overflow: hidden;
+        }
+
+        body.white-mode #bgIllustrationHappy {
+            opacity: 0.82;
+        }
+
+        body.sad-mode #bgIllustrationSad {
+            opacity: 0.92;
+        }
+
+        body.broken-phone-mode #bgIllustrationBrokenPhone {
+            opacity: 1;
+        }
+
+        .bg-illustration svg {
+            width: 100%;
+            height: 100%;
+            max-width: 1200px;
+            object-fit: cover;
+        }
+
+        /* Ağlayan Çocuk ve Gözyaşı Damlaları Animasyonu */
+        .cry-sob-body {
+            animation: sobShake 1.4s infinite ease-in-out;
+        }
+
+        @keyframes sobShake {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(1.8px); }
+        }
+
+        .tear-drop-anim {
+            animation: tearDrip 1.3s infinite ease-in;
+        }
+
+        @keyframes tearDrip {
+            0% { transform: translateY(0); opacity: 0.95; }
+            85% { opacity: 0.85; }
+            100% { transform: translateY(16px); opacity: 0; }
+        }
+
+        /* Masadaki Telefonun Kırık Ekran Çatlakları ve Titreme Animasyonu */
+        .phone-crack-group {
+            animation: screenGlitchFlicker 2.2s infinite;
+        }
+
+        @keyframes screenGlitchFlicker {
+            0%, 100% { opacity: 0.95; filter: drop-shadow(0 0 6px rgba(255,255,255,0.6)); }
+            48% { opacity: 0.95; }
+            50% { opacity: 0.4; transform: translate(1.5px, -1px); }
+            52% { opacity: 0.95; transform: translate(0, 0); }
+            78% { opacity: 0.95; }
+            80% { opacity: 0.5; transform: translate(-1.5px, 1px); }
+            82% { opacity: 0.95; transform: translate(0, 0); }
+        }
+
+        .container {
+            max-width: 650px;
+            width: 90%;
+            padding: 30px 20px;
+            position: relative;
+            z-index: 10;
+        }
+
+        .stage {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            animation: fadeIn 0.45s ease;
+        }
+
+        .stage.active {
+            display: flex;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h1 {
+            font-size: 1.9rem;
+            font-weight: 800;
+            line-height: 1.4;
+            margin-bottom: 18px;
+            letter-spacing: 0.5px;
+        }
+
+        p {
+            font-size: 1.15rem;
+            font-weight: 500;
+            line-height: 1.6;
+            margin-bottom: 28px;
+            color: #cccccc;
+        }
+
+        body.white-mode p {
+            color: #333333;
+        }
+
+        .btn {
+            font-family: 'Montserrat', sans-serif;
+            background-color: #ffffff;
+            color: #000000;
+            border: 2px solid #ffffff;
+            padding: 16px 36px;
+            font-size: 1.1rem;
+            font-weight: 800;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: transform 0.15s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+            box-shadow: 0 0 20px rgba(255, 255, 255, 0.25);
+        }
+
+        .btn:hover {
+            transform: scale(1.05);
+            background-color: #f0f0f0;
+        }
+
+        .btn:active {
+            transform: scale(0.95);
+        }
+
+        .btn-outline-dark {
+            background-color: transparent;
+            color: #ffffff;
+            border: 2px solid #666666;
+            box-shadow: none;
+        }
+
+        .btn-outline-dark:hover {
+            background-color: rgba(255, 255, 255, 0.12);
+            border-color: #ffffff;
+        }
+
+        /* Tıklandıkça Ekranda Belirip Kaybolan Hareketli Soru İşaretleri */
+        .pop-question-fx {
+            position: fixed;
+            font-size: 3.4rem;
+            font-weight: 800;
+            color: #ffffff;
+            pointer-events: none;
+            z-index: 30;
+            text-shadow: 0 0 22px rgba(255, 255, 255, 0.85);
+            animation: popQuestionAnim 0.85s cubic-bezier(0.18, 0.89, 0.32, 1.28) forwards;
+        }
+
+        @keyframes popQuestionAnim {
+            0% { opacity: 0; transform: scale(0.3) translateY(15px) rotate(-15deg); }
+            35% { opacity: 1; transform: scale(1.25) translateY(-12px) rotate(10deg); }
+            70% { opacity: 0.9; transform: scale(1.05) translateY(-28px) rotate(-5deg); }
+            100% { opacity: 0; transform: scale(0.7) translateY(-48px) rotate(8deg); }
+        }
+
+        /* 2. Aşama: Sadece Dev Soru İşareti */
+        .big-question-mark {
+            font-size: 8.5rem;
+            font-weight: 800;
+            color: #ffffff;
+            cursor: pointer;
+            line-height: 1;
+            animation: pulseQuestion 1.5s infinite ease-in-out;
+            text-shadow: 0 0 30px rgba(255, 255, 255, 0.55);
+        }
+
+        @keyframes pulseQuestion {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.15); }
+        }
+
+        /* Seçenek Butonları Grubu */
+        .choice-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+            gap: 18px;
+            margin-top: 10px;
+            position: relative;
+        }
+
+        .accept-btn {
+            background-color: #e63946;
+            color: #ffffff;
+            border-color: #e63946;
+            box-shadow: 0 0 25px rgba(230, 57, 70, 0.45);
+            z-index: 2;
+        }
+
+        .accept-btn:hover {
+            background-color: #d62839;
+        }
+
+        .reject-btn {
+            background-color: transparent;
+            color: #ffffff;
+            border: 2px solid #777777;
+            box-shadow: none;
+            transition: transform 0.2s ease, border-color 0.2s ease;
+        }
+
+        .reject-btn:hover {
+            border-color: #ffffff;
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+
+        /* KALP ATIŞI & KALP KIRILMASI EFEKT KATMANI */
+        .heartbeat-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 50;
+            pointer-events: none;
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background: rgba(0, 0, 0, 0.48);
+            backdrop-filter: blur(1.5px);
+        }
+
+        .heartbeat-overlay.active {
+            display: flex;
+        }
+
+        .pulse-heart-box {
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            width: 220px;
+            height: 220px;
+        }
+
+        .pulse-ring {
+            position: absolute;
+            width: 145px;
+            height: 145px;
+            border-radius: 50%;
+            border: 4px solid #e63946;
+            opacity: 0;
+        }
+
+        .heartbeat-overlay.love .pulse-ring {
+            animation: rippleBeat 0.72s infinite ease-out;
+        }
+
+        .heartbeat-overlay.sad .pulse-ring {
+            border-color: #94a3b8;
+            animation: rippleSad 0.9s ease-out forwards;
+        }
+
+        @keyframes rippleBeat {
+            0% { transform: scale(0.7); opacity: 0.95; }
+            100% { transform: scale(2.25); opacity: 0; }
+        }
+
+        @keyframes rippleSad {
+            0% { transform: scale(0.75); opacity: 0.85; }
+            100% { transform: scale(1.95); opacity: 0; }
+        }
+
+        .beating-heart-svg {
+            width: 155px;
+            height: 155px;
+            z-index: 2;
+        }
+
+        .heartbeat-overlay.love .beating-heart-svg {
+            filter: drop-shadow(0 0 36px rgba(230, 57, 70, 0.95));
+            animation: realHeartBeat 0.72s infinite ease-in-out;
+        }
+
+        @keyframes realHeartBeat {
+            0% { transform: scale(1); }
+            16% { transform: scale(1.34); }
+            30% { transform: scale(1.05); }
+            46% { transform: scale(1.28); }
+            100% { transform: scale(1); }
+        }
+
+        /* İkiye Ayrılıp Kırılan Kalp Animasyonu */
+        .broken-left-half {
+            transform-origin: 16px 28px;
+            animation: splitLeftHalf 1.1s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        .broken-right-half {
+            transform-origin: 16px 28px;
+            animation: splitRightHalf 1.1s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        .crack-bolt {
+            stroke-dasharray: 45;
+            stroke-dashoffset: 45;
+            animation: drawCrack 0.28s ease-out forwards;
+        }
+
+        @keyframes drawCrack {
+            to { stroke-dashoffset: 0; }
+        }
+
+        @keyframes splitLeftHalf {
+            0% { transform: translate(0, 0) rotate(0deg); }
+            18% { transform: translate(-1.5px, 0) rotate(-3deg); }
+            35% { transform: translate(1.5px, 0) rotate(2deg); }
+            100% { transform: translate(-7px, 6px) rotate(-22deg); }
+        }
+
+        @keyframes splitRightHalf {
+            0% { transform: translate(0, 0) rotate(0deg); }
+            18% { transform: translate(1.5px, 0) rotate(3deg); }
+            35% { transform: translate(-1.5px, 0) rotate(-2deg); }
+            100% { transform: translate(7px, 7px) rotate(24deg); }
+        }
+
+        /* 4. Aşama: Mutlu Final Beyaz Ekran */
+        .final-card {
+            background: rgba(255, 255, 255, 0.72);
+            backdrop-filter: blur(3px);
+            -webkit-backdrop-filter: blur(3px);
+            padding: 28px 22px;
+            border-radius: 24px;
+            border: 1.5px solid rgba(255, 255, 255, 0.9);
+            box-shadow: 0 12px 35px rgba(0, 0, 0, 0.08);
+            margin-bottom: 115px;
+        }
+
+        .final-title {
+            font-size: 2rem;
+            color: #111111;
+            margin-bottom: 14px;
+        }
+
+        .warning-caps {
+            font-size: 1.2rem;
+            font-weight: 800;
+            color: #d62839;
+            line-height: 1.55;
+            margin: 12px 0 20px;
+            text-transform: uppercase;
+        }
+
+        .smiley-face {
+            font-size: 4.2rem;
+            display: inline-block;
+            animation: bounceSmile 1.8s infinite ease-in-out;
+        }
+
+        @keyframes bounceSmile {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        /* 5. Aşama: Hüzünlü Final Kartı */
+        .sad-final-card {
+            background: rgba(15, 23, 42, 0.68);
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+            padding: 26px 22px;
+            border-radius: 24px;
+            border: 1.5px solid rgba(148, 163, 184, 0.35);
+            box-shadow: 0 12px 35px rgba(0, 0, 0, 0.35);
+            margin-bottom: 145px;
+        }
+
+        .sad-title {
+            font-size: 1.85rem;
+            color: #f8fafc;
+            margin-bottom: 10px;
+        }
+
+        .sad-subtitle {
+            font-size: 1.05rem;
+            color: #cbd5e1;
+            margin-bottom: 18px;
+        }
+
+        .retry-btn {
+            background: rgba(15, 23, 42, 0.72);
+            color: #ffffff;
+            border: 1.5px solid rgba(255, 255, 255, 0.55);
+            padding: 12px 26px;
+            font-size: 0.95rem;
+            font-weight: 700;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            backdrop-filter: blur(4px);
+        }
+
+        .retry-btn:hover {
+            background: #e63946;
+            border-color: #e63946;
+            transform: scale(1.04);
+        }
+
+        /* 6. Aşama: Masadaki Kırık Telefon Üzerinde Yanıp Sönen Final */
+        #stage6 {
+            justify-content: space-between;
+            min-height: 82vh;
+            padding-top: 35px;
+            padding-bottom: 10px;
+        }
+
+        .blinking-broken-title {
+            font-size: 2.2rem;
+            font-weight: 800;
+            color: #ff2a4b;
+            background: rgba(10, 15, 28, 0.72);
+            padding: 14px 26px;
+            border-radius: 20px;
+            border: 1.5px solid rgba(255, 42, 75, 0.45);
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            text-shadow: 0 0 25px rgba(255, 42, 75, 0.95), 0 0 50px rgba(255, 42, 75, 0.6);
+            animation: alarmBlink 0.7s infinite alternate ease-in-out;
+        }
+
+        @keyframes alarmBlink {
+            0% { opacity: 1; transform: scale(1.03); }
+            100% { opacity: 0.25; transform: scale(0.97); }
+        }
+
+        /* Yağmur & Kalp Katmanları */
+        .hearts-layer, .rain-layer {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 6;
+            overflow: hidden;
+        }
+
+        .rain-layer {
+            z-index: 7;
+        }
+
+        .rain-drop {
+            position: absolute;
+            top: -40px;
+            width: 2px;
+            height: 22px;
+            background: linear-gradient(to bottom, rgba(255, 255, 255, 0), rgba(186, 230, 253, 0.75));
+            border-radius: 2px;
+            animation: fallRain linear infinite;
+        }
+
+        @keyframes fallRain {
+            0% { transform: translateY(-40px) translateX(0); }
+            100% { transform: translateY(110vh) translateX(-25px); }
+        }
+
+        .svg-heart {
+            position: absolute;
+            bottom: -70px;
+            filter: drop-shadow(0 4px 10px rgba(230, 57, 70, 0.35));
+            animation: flyUpHeart ease-in-out forwards;
+        }
+
+        @keyframes flyUpHeart {
+            0% {
+                transform: translateY(0) translateX(0) rotate(0deg) scale(0.75);
+                opacity: 0;
+            }
+            12% {
+                opacity: 0.95;
+            }
+            50% {
+                transform: translateY(-55vh) translateX(var(--sway, 25px)) rotate(14deg) scale(1.05);
+                opacity: 0.9;
+            }
+            85% {
+                opacity: 0.7;
+            }
+            100% {
+                transform: translateY(-118vh) translateX(calc(var(--sway, 25px) * -1)) rotate(-14deg) scale(1.15);
+                opacity: 0;
+            }
+        }
+
+        /* Yukarıdan Aşağıya Düşen Kırık Kalpler */
+        .falling-broken-heart {
+            position: absolute;
+            top: -70px;
+            filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.35));
+            animation: fallBrokenHeart ease-in forwards;
+        }
+
+        @keyframes fallBrokenHeart {
+            0% {
+                transform: translateY(0) translateX(0) rotate(0deg) scale(0.85);
+                opacity: 0;
+            }
+            12% {
+                opacity: 0.95;
+            }
+            60% {
+                transform: translateY(62vh) translateX(var(--sway, 20px)) rotate(28deg) scale(1);
+                opacity: 0.9;
+            }
+            100% {
+                transform: translateY(112vh) translateX(calc(var(--sway, 20px) * -1)) rotate(-35deg) scale(0.95);
+                opacity: 0;
+            }
+        }
+
+        @media (max-width: 600px) {
+            h1 { font-size: 1.5rem; }
+            .final-title { font-size: 1.55rem; }
+            .warning-caps { font-size: 1rem; }
+            .blinking-broken-title { font-size: 1.5rem; padding: 12px 18px; }
+            .final-card { margin-bottom: 145px; padding: 22px 16px; }
+            .sad-final-card { margin-bottom: 165px; padding: 20px 15px; }
+            .what-if-reset-btn { top: 14px; right: 14px; font-size: 0.8rem; padding: 8px 14px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Sağ Üst Köşe Başa Alma Butonu (Kabul ettiği, kabul etmediği veya özür dilemediği son sahnelerde görünür) -->
+    <button class="what-if-reset-btn" id="whatIfResetBtn" onclick="resetEverything()">↺ ya şöyle olsaydı</button>
+
+    <!-- Kalp Atışı & Kalp Kırılması Animasyon Katmanı -->
+    <div class="heartbeat-overlay" id="heartbeatOverlay">
+        <div class="pulse-heart-box">
+            <div class="pulse-ring"></div>
+            <div class="pulse-ring" style="animation-delay: 0.25s;"></div>
+            <div class="beating-heart-svg" id="beatingHeartContent"></div>
+        </div>
+    </div>
+
+    <!-- SAHNE 3 (DİLEME): Ahşap Masanın Üzerinde Duran Ekranı Kırık Telefon -->
+    <div class="bg-illustration" id="bgIllustrationBrokenPhone">
+        <svg viewBox="0 0 1000 700" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+                <radialGradient id="roomBgGrad" cx="50%" cy="35%" r="75%">
+                    <stop offset="0%" stop-color="#1e293b" />
+                    <stop offset="65%" stop-color="#0f172a" />
+                    <stop offset="100%" stop-color="#020617" />
+                </radialGradient>
+                <linearGradient id="woodTableGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                    <stop offset="0%" stop-color="#78350f" />
+                    <stop offset="35%" stop-color="#5c280b" />
+                    <stop offset="100%" stop-color="#3b1704" />
+                </linearGradient>
+                <linearGradient id="brokenPhoneScreenGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#1e1b24" />
+                    <stop offset="50%" stop-color="#2b121c" />
+                    <stop offset="100%" stop-color="#0d0910" />
+                </linearGradient>
+            </defs>
+
+            <rect width="1000" height="700" fill="url(#roomBgGrad)" />
+            <ellipse cx="500" cy="460" rx="460" ry="180" fill="#38bdf8" opacity="0.06" />
+
+            <polygon points="0,330 1000,330 1000,665 0,665" fill="url(#woodTableGrad)" />
+            <rect x="0" y="665" width="1000" height="35" fill="#290f02" />
+            <line x1="0" y1="330" x2="1000" y2="330" stroke="#92400e" stroke-width="4" />
+
+            <g stroke="#451a03" stroke-width="2.5" fill="none" opacity="0.55">
+                <path d="M 0 385 Q 280 375 560 388 T 1000 380" />
+                <path d="M 0 445 Q 340 458 680 442 T 1000 452" />
+                <path d="M 0 515 Q 250 502 520 518 T 1000 510" />
+                <path d="M 0 590 Q 410 605 760 588 T 1000 598" />
+            </g>
+
+            <g transform="translate(195, 395)">
+                <ellipse cx="45" cy="78" rx="48" ry="14" fill="rgba(0,0,0,0.35)" />
+                <path d="M 75 22 C 98 22, 98 58, 75 58" stroke="#cbd5e1" stroke-width="8" fill="none" stroke-linecap="round" />
+                <rect x="10" y="10" width="68" height="66" rx="10" fill="#e2e8f0" stroke="#334155" stroke-width="2" />
+                <ellipse cx="44" cy="12" rx="34" ry="9" fill="#451a03" stroke="#334155" stroke-width="2" />
+            </g>
+
+            <g transform="translate(740, 430) rotate(12)">
+                <rect x="4" y="6" width="120" height="95" rx="3" fill="rgba(0,0,0,0.3)" />
+                <rect x="0" y="0" width="120" height="95" rx="3" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5" />
+                <line x1="16" y1="26" x2="102" y2="26" stroke="#94a3b8" stroke-width="2" />
+                <line x1="16" y1="44" x2="88" y2="44" stroke="#94a3b8" stroke-width="2" />
+                <line x1="16" y1="62" x2="65" y2="62" stroke="#ef4444" stroke-width="2" />
+                <rect x="-18" y="15" width="7" height="88" rx="3" fill="#1e293b" transform="rotate(-24 -18 15)" />
+            </g>
+
+            <g transform="translate(500, 480) rotate(-14)">
+                <rect x="-112" y="-182" width="236" height="388" rx="36" fill="rgba(0, 0, 0, 0.55)" />
+                <rect x="-118" y="-192" width="236" height="384" rx="36" fill="#1e293b" stroke="#64748b" stroke-width="3" />
+                <rect x="-122" y="-110" width="4" height="32" rx="2" fill="#475569" />
+                <rect x="-122" y="-68" width="4" height="32" rx="2" fill="#475569" />
+                <rect x="118" y="-92" width="4" height="46" rx="2" fill="#475569" />
+                <rect x="-106" y="-180" width="212" height="360" rx="28" fill="url(#brokenPhoneScreenGrad)" stroke="#0f172a" stroke-width="2" />
+                <rect x="-32" y="-168" width="64" height="16" rx="8" fill="#020617" />
+                <circle cx="16" cy="-160" r="3.5" fill="#1e3a8a" />
+
+                <g transform="translate(0, -15)">
+                    <circle cx="0" cy="0" r="52" fill="#ff2a4b" opacity="0.14" />
+                    <path d="M 0 -22 C -6 -32, -22 -36, -30 -24 C -38 -12, -32 6, 0 28 L -4 12 L 6 2 L -5 -8 Z" fill="#ff2a4b" transform="translate(-2.5, 0) rotate(-6)" />
+                    <path d="M 0 -22 L -5 -8 L 6 2 L -4 12 L 0 28 C 32 6, 38 -12, 30 -24 C 22 -36, 6 -32, 0 -22 Z" fill="#be123c" transform="translate(2.5, 1.5) rotate(7)" />
+                    <rect x="-82" y="54" width="164" height="44" rx="12" fill="rgba(255, 255, 255, 0.08)" stroke="rgba(255, 42, 75, 0.5)" stroke-width="1.5" />
+                    <text x="0" y="74" font-size="11" font-weight="800" fill="#ff4d6d" text-anchor="middle">MESAJ İLETİLEMEDİ !</text>
+                    <text x="0" y="90" font-size="9.5" font-weight="600" fill="#cbd5e1" text-anchor="middle">Eylül sizi affetmedi...</text>
+                </g>
+
+                <g class="phone-crack-group" stroke="#ffffff" stroke-linecap="round" stroke-linejoin="round" fill="none">
+                    <circle cx="48" cy="-42" r="6" fill="rgba(255,255,255,0.35)" />
+                    <polygon points="48,-42 36,-52 44,-62 58,-54 62,-38 50,-30 38,-35" fill="rgba(255,255,255,0.2)" stroke-width="1.5" />
+                    <polyline points="48,-42 12,-85 -35,-130 -95,-176" stroke-width="2.4" />
+                    <polyline points="48,-42 75,-95 104,-155" stroke-width="2" />
+                    <polyline points="48,-42 82,-32 106,-18" stroke-width="2.5" />
+                    <polyline points="48,-42 72,18 92,95 105,165" stroke-width="2.6" />
+                    <polyline points="48,-42 18,25 -22,102 -68,178" stroke-width="2.4" />
+                    <polyline points="48,-42 -12,-28 -68,-8 -106,12" stroke-width="2.2" />
+                    <polyline points="48,-42 -8,-62 -65,-78 -106,-88" stroke-width="1.8" />
+                    <polyline points="48,-42 38,-112 28,-178" stroke-width="1.7" />
+                    <polyline points="12,-85 38,-112 75,-95 82,-32 72,18 18,25 -12,-28 -8,-62 12,-85" stroke-width="1.3" opacity="0.85" />
+                    <polyline points="-35,-130 28,-178 104,-155 106,-18 92,95 -22,102 -68,-8 -65,-78 -35,-130" stroke-width="1.1" opacity="0.65" />
+                </g>
+
+                <rect x="-36" y="166" width="72" height="4" rx="2" fill="#64748b" />
+            </g>
+        </svg>
+    </div>
+
+    <!-- SAHNE 1 (KABUL): Samsun Atakum Sahili Önünde Sarılan Karikatür Çift -->
+    <div class="bg-illustration" id="bgIllustrationHappy">
+        <svg viewBox="0 0 1000 700" preserveAspectRatio="xMidYMax slice" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+                <linearGradient id="skyGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                    <stop offset="0%" stop-color="#ffffff" />
+                    <stop offset="65%" stop-color="#f0f9ff" />
+                    <stop offset="100%" stop-color="#e0f2fe" />
+                </linearGradient>
+                <linearGradient id="seaGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                    <stop offset="0%" stop-color="#7dd3fc" />
+                    <stop offset="100%" stop-color="#38bdf8" />
+                </linearGradient>
+                <linearGradient id="sandGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                    <stop offset="0%" stop-color="#fef3c7" />
+                    <stop offset="100%" stop-color="#fde68a" />
+                </linearGradient>
+                <linearGradient id="walkwayGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                    <stop offset="0%" stop-color="#f8fafc" />
+                    <stop offset="100%" stop-color="#e2e8f0" />
+                </linearGradient>
+            </defs>
+
+            <rect width="1000" height="450" fill="url(#skyGrad)" />
+
+            <g fill="#ffffff" opacity="0.95">
+                <circle cx="150" cy="110" r="32" />
+                <circle cx="185" cy="105" r="42" />
+                <circle cx="228" cy="115" r="30" />
+                <circle cx="770" cy="95" r="28" />
+                <circle cx="805" cy="90" r="38" />
+                <circle cx="842" cy="102" r="26" />
+            </g>
+            <g stroke="#64748b" stroke-width="2.5" fill="none" stroke-linecap="round">
+                <path d="M 290 95 Q 300 85 310 95 Q 320 85 330 95" />
+                <path d="M 345 75 Q 353 67 361 75 Q 369 67 377 75" />
+                <path d="M 660 125 Q 670 115 680 125 Q 690 115 700 125" />
+            </g>
+
+            <rect y="420" width="1000" height="90" fill="url(#seaGrad)" />
+            <g stroke="#ffffff" stroke-width="2.5" opacity="0.7" stroke-linecap="round">
+                <path d="M 60 445 Q 110 440 160 445" fill="none" />
+                <path d="M 620 455 Q 680 450 740 455" fill="none" />
+                <path d="M 800 438 Q 850 433 900 438" fill="none" />
+            </g>
+
+            <rect y="495" width="1000" height="45" fill="url(#sandGrad)" />
+            <path d="M 0 495 Q 250 488 500 495 T 1000 495" stroke="#ffffff" stroke-width="4" fill="none" opacity="0.85" />
+
+            <rect y="535" width="1000" height="165" fill="url(#walkwayGrad)" />
+            <rect y="535" width="1000" height="22" fill="#f87171" opacity="0.85" />
+            <line x1="0" y1="535" x2="1000" y2="535" stroke="#94a3b8" stroke-width="3" />
+            <line x1="0" y1="557" x2="1000" y2="557" stroke="#cbd5e1" stroke-width="2" />
+
+            <g transform="translate(130, 310)">
+                <path d="M 28 225 Q 22 140 34 65 L 44 65 Q 34 140 38 225 Z" fill="#92400e" stroke="#451a03" stroke-width="2" />
+                <path d="M 38 68 Q -15 45 -35 85 Q -5 70 38 74 Z" fill="#16a34a" stroke="#14532d" stroke-width="1.8" />
+                <path d="M 38 68 Q -5 15 -25 35 Q 5 35 38 72 Z" fill="#22c55e" stroke="#14532d" stroke-width="1.8" />
+                <path d="M 40 68 Q 85 20 105 42 Q 75 42 40 72 Z" fill="#22c55e" stroke="#14532d" stroke-width="1.8" />
+                <path d="M 40 68 Q 95 50 112 90 Q 82 72 40 74 Z" fill="#16a34a" stroke="#14532d" stroke-width="1.8" />
+                <path d="M 39 66 Q 40 15 62 12 Q 52 38 39 70 Z" fill="#4ade80" stroke="#14532d" stroke-width="1.8" />
+            </g>
+
+            <g transform="translate(810, 325)">
+                <path d="M 32 210 Q 38 135 28 60 L 38 60 Q 48 135 42 210 Z" fill="#92400e" stroke="#451a03" stroke-width="2" />
+                <path d="M 32 64 Q -18 42 -36 80 Q -6 66 32 70 Z" fill="#16a34a" stroke="#14532d" stroke-width="1.8" />
+                <path d="M 32 64 Q -4 14 -22 32 Q 6 34 32 68 Z" fill="#22c55e" stroke="#14532d" stroke-width="1.8" />
+                <path d="M 34 64 Q 78 18 96 40 Q 68 40 34 68 Z" fill="#22c55e" stroke="#14532d" stroke-width="1.8" />
+                <path d="M 34 64 Q 88 48 104 86 Q 76 68 34 70 Z" fill="#16a34a" stroke="#14532d" stroke-width="1.8" />
+            </g>
+
+            <g transform="translate(245, 492)">
+                <rect x="0" y="18" width="65" height="8" rx="2" fill="#b45309" stroke="#451a03" stroke-width="1.5" />
+                <rect x="0" y="29" width="65" height="6" rx="2" fill="#d97706" stroke="#451a03" stroke-width="1.5" />
+                <rect x="8" y="35" width="5" height="14" fill="#334155" />
+                <rect x="52" y="35" width="5" height="14" fill="#334155" />
+            </g>
+
+            <g transform="translate(500, 568)">
+                <ellipse cx="0" cy="88" rx="68" ry="12" fill="rgba(0,0,0,0.12)" />
+
+                <g transform="translate(-22, 0)">
+                    <rect x="-16" y="32" width="13" height="52" rx="6" fill="#1d3557" stroke="#111" stroke-width="2.2" />
+                    <rect x="1" y="32" width="13" height="52" rx="6" fill="#1d3557" stroke="#111" stroke-width="2.2" />
+                    <ellipse cx="-11" cy="84" rx="10" ry="5" fill="#ffffff" stroke="#111" stroke-width="2" />
+                    <ellipse cx="8" cy="84" rx="10" ry="5" fill="#ffffff" stroke="#111" stroke-width="2" />
+                    <rect x="-20" y="-22" width="38" height="58" rx="14" fill="#e0fbfc" stroke="#111" stroke-width="2.2" />
+                    <circle cx="-1" cy="-46" r="22" fill="#ffcdb2" stroke="#111" stroke-width="2.2" />
+                    <path d="M -23 -48 C -23 -72, 21 -72, 21 -48 C 16 -58, -14 -58, -23 -48 Z" fill="#2b2d42" stroke="#111" stroke-width="2" />
+                    <path d="M 4 -47 Q 8 -51 12 -47" stroke="#111" stroke-width="2.2" fill="none" stroke-linecap="round" />
+                    <path d="M 3 -37 Q 9 -32 14 -37" stroke="#111" stroke-width="2.2" fill="none" stroke-linecap="round" />
+                </g>
+
+                <g transform="translate(22, 5)">
+                    <path d="M -18 -58 C -28 -25, -24 15, -14 30 L 22 30 C 28 15, 28 -25, 18 -58 Z" fill="#3d2314" stroke="#111" stroke-width="2.2" />
+                    <rect x="-13" y="30" width="11" height="49" rx="5.5" fill="#2b2d42" stroke="#111" stroke-width="2.2" />
+                    <rect x="2" y="30" width="11" height="49" rx="5.5" fill="#2b2d42" stroke="#111" stroke-width="2.2" />
+                    <ellipse cx="-8" cy="79" rx="9" ry="4.5" fill="#ffffff" stroke="#111" stroke-width="2" />
+                    <ellipse cx="8" cy="79" rx="9" ry="4.5" fill="#ffffff" stroke="#111" stroke-width="2" />
+                    <rect x="-17" y="-20" width="34" height="54" rx="14" fill="#ffffff" stroke="#111" stroke-width="2.2" />
+                    <circle cx="0" cy="-42" r="20" fill="#ffd7ba" stroke="#111" stroke-width="2.2" />
+                    <path d="M -20 -44 C -18 -64, 18 -64, 20 -44 C 12 -52, -6 -52, -20 -44 Z" fill="#3d2314" stroke="#111" stroke-width="2" />
+                    <path d="M -11 -43 Q -7 -47 -3 -43" stroke="#111" stroke-width="2.2" fill="none" stroke-linecap="round" />
+                    <circle cx="-11" cy="-37" r="3" fill="#ff8fa3" opacity="0.7" />
+                    <path d="M -11 -34 Q -6 -29 -1 -34" stroke="#111" stroke-width="2.2" fill="none" stroke-linecap="round" />
+                </g>
+
+                <path d="M -32 -8 Q 0 8 28 -4" stroke="#e0fbfc" stroke-width="11" stroke-linecap="round" fill="none" />
+                <path d="M -32 -8 Q 0 8 28 -4" stroke="#111" stroke-width="2.2" stroke-linecap="round" fill="none" />
+                <path d="M 30 -4 Q 2 12 -24 2" stroke="#ffffff" stroke-width="10" stroke-linecap="round" fill="none" />
+                <path d="M 30 -4 Q 2 12 -24 2" stroke="#111" stroke-width="2.2" stroke-linecap="round" fill="none" />
+
+                <path d="M 0 -86 C -5 -93, -15 -88, -15 -80 C -15 -72, 0 -64, 0 -64 C 0 -64, 15 -72, 15 -80 C 15 -88, 5 -93, 0 -86 Z" fill="#e63946" />
+            </g>
+        </svg>
+    </div>
+
+    <!-- SAHNE 2 (RED): Yağmurlu Atakum Sahili, Bankta Ağlayan Çocuk, Yere Düşmüş Çiçek Buketi & Taksi Çağıran Kız -->
+    <div class="bg-illustration" id="bgIllustrationSad">
+        <svg viewBox="0 0 1000 700" preserveAspectRatio="xMidYMax slice" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+                <linearGradient id="sadSkyGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                    <stop offset="0%" stop-color="#0f172a" />
+                    <stop offset="60%" stop-color="#1e293b" />
+                    <stop offset="100%" stop-color="#334155" />
+                </linearGradient>
+                <linearGradient id="sadSeaGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                    <stop offset="0%" stop-color="#1e3a5f" />
+                    <stop offset="100%" stop-color="#0f2942" />
+                </linearGradient>
+                <linearGradient id="sadWalkGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                    <stop offset="0%" stop-color="#334155" />
+                    <stop offset="100%" stop-color="#1e293b" />
+                </linearGradient>
+            </defs>
+
+            <rect width="1000" height="450" fill="url(#sadSkyGrad)" />
+
+            <g fill="#475569" opacity="0.85">
+                <circle cx="180" cy="95" r="45" />
+                <circle cx="230" cy="90" r="55" />
+                <circle cx="285" cy="100" r="42" />
+                <circle cx="520" cy="80" r="50" />
+                <circle cx="580" cy="75" r="60" />
+                <circle cx="640" cy="90" r="45" />
+                <circle cx="800" cy="105" r="40" />
+                <circle cx="850" cy="95" r="50" />
+            </g>
+
+            <rect y="420" width="1000" height="90" fill="url(#sadSeaGrad)" />
+            <g stroke="#64748b" stroke-width="2" opacity="0.45" stroke-linecap="round">
+                <path d="M 70 448 Q 120 442 170 448" fill="none" />
+                <path d="M 420 455 Q 480 449 540 455" fill="none" />
+                <path d="M 760 442 Q 820 436 880 442" fill="none" />
+            </g>
+
+            <rect y="495" width="1000" height="40" fill="#475569" />
+            <rect y="535" width="1000" height="165" fill="url(#sadWalkGrad)" />
+            <rect y="535" width="1000" height="18" fill="#991b1b" opacity="0.6" />
+            <rect y="625" width="1000" height="75" fill="#0f172a" />
+            <line x1="0" y1="662" x2="1000" y2="662" stroke="#64748b" stroke-width="3" stroke-dasharray="28 22" />
+
+            <g transform="translate(155, 340)">
+                <rect x="8" y="30" width="6" height="175" fill="#1e293b" stroke="#0f172a" stroke-width="1.5" />
+                <path d="M 11 30 Q 25 18 42 26" stroke="#1e293b" stroke-width="5" fill="none" />
+                <ellipse cx="44" cy="28" rx="10" ry="5" fill="#fef08a" />
+                <polygon points="34,30 54,30 85,205 5,205" fill="#fef08a" opacity="0.1" />
+            </g>
+
+            <!-- SOL TARAF: Bankta Elleriyle Yüzünü Kapatmış Ağlayan Çocuk & Yere Düşmüş Çiçek Buketi -->
+            <g transform="translate(260, 515)">
+                <rect x="0" y="32" width="135" height="10" rx="3" fill="#78350f" stroke="#111" stroke-width="2" />
+                <rect x="0" y="46" width="135" height="9" rx="3" fill="#92400e" stroke="#111" stroke-width="2" />
+                <rect x="0" y="64" width="135" height="8" rx="2" fill="#78350f" stroke="#111" stroke-width="2" />
+                <rect x="12" y="32" width="7" height="65" fill="#1e293b" stroke="#111" stroke-width="1.5" />
+                <rect x="116" y="32" width="7" height="65" fill="#1e293b" stroke="#111" stroke-width="1.5" />
+
+                <g transform="translate(68, 42)">
+                    <path d="M -14 22 L -18 52 L -6 52 L -3 24 Z" fill="#1d3557" stroke="#111" stroke-width="2" />
+                    <path d="M 3 24 L 6 52 L 18 52 L 14 22 Z" fill="#1d3557" stroke="#111" stroke-width="2" />
+                    <ellipse cx="-13" cy="54" rx="9" ry="4.5" fill="#cbd5e1" stroke="#111" stroke-width="1.8" />
+                    <ellipse cx="13" cy="54" rx="9" ry="4.5" fill="#cbd5e1" stroke="#111" stroke-width="1.8" />
+
+                    <g class="cry-sob-body">
+                        <rect x="-17" y="-22" width="34" height="48" rx="13" fill="#94a3b8" stroke="#111" stroke-width="2" />
+
+                        <circle cx="1" cy="-40" r="20" fill="#ffcdb2" stroke="#111" stroke-width="2" />
+                        <path d="M -19 -42 C -19 -64, 21 -64, 21 -42 C 15 -52, -11 -52, -19 -42 Z" fill="#1e293b" stroke="#111" stroke-width="1.8" />
+
+                        <path d="M -8 -42 L -2 -39 L -8 -36" stroke="#111" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+                        <path d="M 10 -42 L 4 -39 L 10 -36" stroke="#111" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+                        <path d="M -3 -28 Q 1 -34 5 -28" stroke="#111" stroke-width="2" fill="none" stroke-linecap="round" />
+
+                        <path d="M -15 -14 Q -20 -28 -9 -35" stroke="#94a3b8" stroke-width="8.5" stroke-linecap="round" fill="none" />
+                        <path d="M -15 -14 Q -20 -28 -9 -35" stroke="#111" stroke-width="2" stroke-linecap="round" fill="none" />
+                        <path d="M 15 -14 Q 20 -28 11 -35" stroke="#94a3b8" stroke-width="8.5" stroke-linecap="round" fill="none" />
+                        <path d="M 15 -14 Q 20 -28 11 -35" stroke="#111" stroke-width="2" stroke-linecap="round" fill="none" />
+
+                        <g class="tear-drop-anim">
+                            <path d="M -7 -34 C -9 -30, -9 -27, -7 -27 C -5 -27, -5 -30, -7 -34 Z" fill="#38bdf8" />
+                            <path d="M 9 -34 C 7 -30, 7 -27, 9 -27 C 11 -27, 11 -30, 9 -34 Z" fill="#38bdf8" />
+                        </g>
+                        <g class="tear-drop-anim" style="animation-delay: 0.65s;">
+                            <path d="M -11 -31 C -13 -27, -13 -24, -11 -24 C -9 -24, -9 -27, -11 -31 Z" fill="#7dd3fc" />
+                            <path d="M 13 -31 C 11 -27, 11 -24, 13 -24 C 15 -24, 15 -27, 13 -31 Z" fill="#7dd3fc" />
+                        </g>
+                    </g>
+                </g>
+
+                <!-- BANKIN ÖNÜNDE YERE DÜŞMÜŞ ÇİÇEK BUKETİ VE DAĞILMIŞ YAPRAKLAR -->
+                <g transform="translate(115, 92) rotate(14)">
+                    <ellipse cx="28" cy="14" rx="36" ry="7" fill="rgba(0,0,0,0.4)" />
+                    <polygon points="0,8 34,-6 42,16" fill="#f8fafc" stroke="#475569" stroke-width="1.6" stroke-linejoin="round" />
+                    <path d="M 14 2 L 18 11" stroke="#e63946" stroke-width="3" stroke-linecap="round" />
+                    <circle cx="15" cy="6" r="2.5" fill="#e63946" />
+                    <path d="M 35 -2 L 48 -7 M 38 4 L 54 3 M 40 10 L 52 14" stroke="#16a34a" stroke-width="2.5" stroke-linecap="round" />
+                    <ellipse cx="44" cy="-6" rx="5" ry="2.5" fill="#22c55e" transform="rotate(-20 44 -6)" />
+                    <ellipse cx="46" cy="13" rx="5" ry="2.5" fill="#16a34a" transform="rotate(20 46 13)" />
+                    <circle cx="48" cy="-7" r="6" fill="#e63946" stroke="#111" stroke-width="1.4" />
+                    <circle cx="56" cy="2" r="6.5" fill="#ff4d6d" stroke="#111" stroke-width="1.4" />
+                    <circle cx="51" cy="11" r="5.8" fill="#be123c" stroke="#111" stroke-width="1.4" />
+                    <circle cx="43" cy="2" r="5.5" fill="#fb7185" stroke="#111" stroke-width="1.4" />
+                    <ellipse cx="68" cy="12" rx="4.5" ry="2.2" fill="#e63946" transform="rotate(-15 68 12)" />
+                    <ellipse cx="76" cy="6" rx="4" ry="2" fill="#ff4d6d" transform="rotate(25 76 6)" />
+                    <ellipse cx="64" cy="19" rx="4.2" ry="2" fill="#be123c" transform="rotate(10 64 19)" />
+                </g>
+            </g>
+
+            <!-- SAĞ TARAF: Elini Kaldırıp Taksi Çağıran Kız & Yanaşan Sarı Taksi -->
+            <g transform="translate(650, 520)">
+                <g transform="translate(0, 0)">
+                    <path d="M -16 -54 C -24 -22, -20 16, -12 30 L 18 30 C 24 16, 24 -22, 16 -54 Z" fill="#3d2314" stroke="#111" stroke-width="2" />
+                    <rect x="-11" y="30" width="10" height="48" rx="5" fill="#1e293b" stroke="#111" stroke-width="2" />
+                    <rect x="2" y="30" width="10" height="48" rx="5" fill="#1e293b" stroke="#111" stroke-width="2" />
+                    <ellipse cx="-6" cy="78" rx="8" ry="4" fill="#ffffff" stroke="#111" stroke-width="1.8" />
+                    <ellipse cx="7" cy="78" rx="8" ry="4" fill="#ffffff" stroke="#111" stroke-width="1.8" />
+
+                    <rect x="-15" y="-18" width="30" height="50" rx="13" fill="#ffffff" stroke="#111" stroke-width="2" />
+                    <circle cx="0" cy="-39" r="18" fill="#ffd7ba" stroke="#111" stroke-width="2" />
+                    <path d="M -18 -41 C -16 -60, 16 -60, 18 -41 C 10 -48, -6 -48, -18 -41 Z" fill="#3d2314" stroke="#111" stroke-width="1.8" />
+                    <circle cx="6" cy="-38" r="2" fill="#111" />
+                    <line x1="2" y1="-30" x2="10" y2="-30" stroke="#111" stroke-width="2" stroke-linecap="round" />
+
+                    <path d="M 10 -12 L 32 -38" stroke="#ffffff" stroke-width="9" stroke-linecap="round" />
+                    <path d="M 10 -12 L 32 -38" stroke="#111" stroke-width="2" stroke-linecap="round" />
+                    <circle cx="33" cy="-40" r="5" fill="#ffd7ba" stroke="#111" stroke-width="1.8" />
+                </g>
+
+                <g transform="translate(95, 58)">
+                    <path d="M 15 24 L 35 4 L 105 4 L 128 24 L 148 27 L 148 52 L 5 52 L 5 28 Z" fill="#facc15" stroke="#111" stroke-width="2.5" stroke-linejoin="round" />
+                    <rect x="56" y="-5" width="28" height="9" rx="2" fill="#ffffff" stroke="#111" stroke-width="1.8" />
+                    <text x="70" y="2" font-size="6" font-weight="800" text-anchor="middle" fill="#111">TAKSİ</text>
+                    <polygon points="38,8 66,8 66,23 22,23" fill="#bae6fd" stroke="#111" stroke-width="1.8" />
+                    <polygon points="72,8 101,8 119,23 72,23" fill="#bae6fd" stroke="#111" stroke-width="1.8" />
+                    <line x1="12" y1="36" x2="140" y2="36" stroke="#111" stroke-width="4" stroke-dasharray="6 6" />
+                    <ellipse cx="8" cy="36" rx="4" ry="6" fill="#fef08a" stroke="#111" stroke-width="1.5" />
+                    <polygon points="4,32 -55,22 -55,50 4,40" fill="#fef08a" opacity="0.22" />
+                    <circle cx="36" cy="52" r="13" fill="#1e293b" stroke="#111" stroke-width="2.5" />
+                    <circle cx="36" cy="52" r="5" fill="#cbd5e1" />
+                    <circle cx="116" cy="52" r="13" fill="#1e293b" stroke="#111" stroke-width="2.5" />
+                    <circle cx="116" cy="52" r="5" fill="#cbd5e1" />
+                </g>
+            </g>
+        </svg>
+    </div>
+
+    <div class="hearts-layer" id="heartsLayer"></div>
+    <div class="rain-layer" id="rainLayer"></div>
+
+    <div class="container">
+        <!-- AŞAMA 1: Siyah Ekran & ÖZÜR DİLE / ÖZÜR DİLEME Seçenekleri -->
+        <div class="stage active" id="stage1">
+            <h1>EYLÜL SANA KIRGIN VE ÜZGÜN</h1>
+            <p>EYLÜL SENİ AFFETMESİ İÇİN ÖZÜR DİLE</p>
+            <div class="choice-buttons">
+                <button class="btn" id="apologizeBtn" onclick="handleApologize(event)">ÖZÜR DİLE</button>
+                <button class="btn btn-outline-dark" onclick="goToRefuseConfirm()">ÖZÜR DİLEME</button>
+            </div>
+        </div>
+
+        <!-- YENİ ARA AŞAMA: ÖZÜR DİLEME Tıklandığında Çıkan Uyarı -->
+        <div class="stage" id="stageRefuseConfirm">
+            <h1>EMİN MİSİN BENCE GİT ÖZÜR DİLE</h1>
+            <div class="choice-buttons" style="margin-top: 15px;">
+                <button class="btn" onclick="goBackToApologize()">GİT ÖZÜR DİLE BENCE</button>
+                <button class="btn btn-outline-dark" onclick="triggerBrokenPhoneEnding()">DİLEME</button>
+            </div>
+        </div>
+
+        <!-- AŞAMA 2: 5 Tıklama Sonrası Çıkan Sadece ? İşareti -->
+        <div class="stage" id="stage2">
+            <div class="big-question-mark" onclick="showQuestionStage()">?</div>
+        </div>
+
+        <!-- AŞAMA 3: Eylül'e Sorulan Kabul Ediyorum / Etmiyorum Seçenekleri -->
+        <div class="stage" id="stage3">
+            <h1>ÖZÜRÜMÜ KABUL EDER MİSİN GERÇEKTEN?</h1>
+            <div class="choice-buttons">
+                <button class="btn accept-btn" id="acceptBtn" onmouseenter="startHoverHeart('love')" onmouseleave="stopHoverHeart()" onclick="acceptApology()">KABUL EDİYORUM</button>
+                <button class="btn reject-btn" id="rejectBtn" onmouseenter="startHoverHeart('sad')" onmouseleave="stopHoverHeart()" onclick="rejectApology()">KABUL ETMİYORUM</button>
+            </div>
+        </div>
+
+        <!-- AŞAMA 4: Kabul Edildi (Mutlu Beyaz Ekran) -->
+        <div class="stage" id="stage4">
+            <div class="final-card">
+                <h1 class="final-title">TEBRİKLER EYLÜL SİZİ AFFETTİ</h1>
+                <div class="warning-caps">
+                    EYLÜL TEKRARLANAN HATALARI SEVMEZ DAHA DİKKATLİ OLUN
+                </div>
+                <div class="smiley-face">😊</div>
+            </div>
+        </div>
+
+        <!-- AŞAMA 5: Kabul Edilmedi (Yağmurlu Hüzünlü Sahne) -->
+        <div class="stage" id="stage5">
+            <div class="sad-final-card">
+                <h1 class="sad-title">EYLÜL ÖZÜRÜNÜ KABUL ETMEDİ 💔</h1>
+                <p class="sad-subtitle">Atakum sahilinde yağmur altında yalnız kaldın...</p>
+                <button class="retry-btn" onclick="resetToChoice()">Tekrar Şansını Dene 🥺</button>
+            </div>
+        </div>
+
+        <!-- AŞAMA 6: DİLEME Seçildiğinde Masanın Üzerindeki Kırık Telefon + Yanıp Sönen Yazı -->
+        <div class="stage" id="stage6">
+            <div class="blinking-broken-title">EYLÜL SİZİ AFFETMEDİ</div>
+            <button class="retry-btn" onclick="resetFromBrokenPhone()">Pişman Oldum, Geri Dön 🥺</button>
+        </div>
+    </div>
+
+    <script>
+        let clickCount = 0;
+        const maxClicks = 5;
+
+        let rainInterval = null;
+        let brokenHeartInterval = null;
+        let happyHeartInterval = null;
+
+        // Sadece kabul ettiği (stage4), kabul etmediği (stage5) veya özür dilemediği (stage6) yerlerde göster
+        function updateResetBtnVisibility() {
+            const resetBtn = document.getElementById('whatIfResetBtn');
+            const isAccepted = document.getElementById('stage4').classList.contains('active');
+            const isRejected = document.getElementById('stage5').classList.contains('active');
+            const isRefused = document.getElementById('stage6').classList.contains('active');
+
+            if (isAccepted || isRejected || isRefused) {
+                resetBtn.classList.add('visible');
+            } else {
+                resetBtn.classList.remove('visible');
+            }
+        }
+
+        // Sağ üstteki "ya şöyle olsaydı" butonu ile tüm seçimleri en başa alma
+        function resetEverything() {
+            clickCount = 0;
+            isTransitioning = false;
+
+            if (rainInterval) clearInterval(rainInterval);
+            if (brokenHeartInterval) clearInterval(brokenHeartInterval);
+            if (happyHeartInterval) clearInterval(happyHeartInterval);
+
+            document.getElementById('rainLayer').innerHTML = '';
+            document.getElementById('heartsLayer').innerHTML = '';
+
+            const overlay = document.getElementById('heartbeatOverlay');
+            overlay.className = 'heartbeat-overlay';
+
+            document.body.classList.remove('white-mode', 'sad-mode', 'broken-phone-mode');
+
+            document.querySelectorAll('.stage').forEach(stage => {
+                stage.classList.remove('active');
+            });
+            document.getElementById('stage1').classList.add('active');
+
+            updateResetBtnVisibility();
+        }
+
+        function spawnPopQuestion(event) {
+            const q = document.createElement('div');
+            q.className = 'pop-question-fx';
+            q.innerText = '?';
+
+            const baseX = event && event.clientX ? event.clientX : window.innerWidth / 2;
+            const baseY = event && event.clientY ? event.clientY : window.innerHeight / 2;
+            const randomOffsetX = (Math.random() - 0.5) * 240;
+            const randomOffsetY = (Math.random() - 0.5) * 160 - 40;
+
+            const finalX = Math.max(30, Math.min(window.innerWidth - 60, baseX + randomOffsetX));
+            const finalY = Math.max(30, Math.min(window.innerHeight - 80, baseY + randomOffsetY));
+
+            q.style.left = finalX + 'px';
+            q.style.top = finalY + 'px';
+
+            document.body.appendChild(q);
+            setTimeout(() => {
+                q.remove();
+            }, 850);
+        }
+
+        function handleApologize(event) {
+            clickCount++;
+
+            const btn = document.getElementById('apologizeBtn');
+
+            btn.style.transform = "scale(0.92)";
+            setTimeout(() => {
+                btn.style.transform = "scale(1)";
+            }, 100);
+
+            spawnPopQuestion(event);
+
+            if (clickCount >= maxClicks) {
+                document.getElementById('stage1').classList.remove('active');
+                setTimeout(() => {
+                    document.getElementById('stage2').classList.add('active');
+                    updateResetBtnVisibility();
+                }, 300);
+            }
+        }
+
+        function goToRefuseConfirm() {
+            document.getElementById('stage1').classList.remove('active');
+            document.getElementById('stageRefuseConfirm').classList.add('active');
+            updateResetBtnVisibility();
+        }
+
+        function goBackToApologize() {
+            document.getElementById('stageRefuseConfirm').classList.remove('active');
+            document.getElementById('stage1').classList.add('active');
+            updateResetBtnVisibility();
+        }
+
+        function triggerBrokenPhoneEnding() {
+            document.getElementById('stageRefuseConfirm').classList.remove('active');
+            document.body.classList.add('broken-phone-mode');
+            document.getElementById('stage6').classList.add('active');
+            updateResetBtnVisibility();
+
+            startFallingBrokenHeartsOnly();
+        }
+
+        function resetFromBrokenPhone() {
+            if (brokenHeartInterval) clearInterval(brokenHeartInterval);
+            document.getElementById('heartsLayer').innerHTML = '';
+            document.body.classList.remove('broken-phone-mode');
+            document.getElementById('stage6').classList.remove('active');
+            document.getElementById('stage1').classList.add('active');
+            updateResetBtnVisibility();
+        }
+
+        function showQuestionStage() {
+            document.getElementById('stage2').classList.remove('active');
+            document.getElementById('stage3').classList.add('active');
+            updateResetBtnVisibility();
+        }
+
+        function getLoveHeartSVG() {
+            return `
+                <svg viewBox="0 0 36 36" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <radialGradient id="loveGrad" cx="35%" cy="30%" r="70%">
+                            <stop offset="0%" stop-color="#ff8fa3" />
+                            <stop offset="45%" stop-color="#e63946" />
+                            <stop offset="100%" stop-color="#9b0022" />
+                        </radialGradient>
+                    </defs>
+                    <path d="M18 32C18 32 3.5 22.8 3.5 12C3.5 7.2 7.3 3.5 11.8 3.5C14.7 3.5 17 5.1 18 7.2C19 5.1 21.3 3.5 24.2 3.5C28.7 3.5 32.5 7.2 32.5 12C32.5 22.8 18 32 18 32Z" fill="url(#loveGrad)"/>
+                    <path d="M9.5 8.5C7.8 9.6 7 11.5 7.3 13.5" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" fill="none" opacity="0.85"/>
+                </svg>
+            `;
+        }
+
+        function getBrokenHeartSVG() {
+            return `
+                <svg viewBox="0 0 36 36" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg" style="overflow: visible;">
+                    <defs>
+                        <linearGradient id="brokenLeftGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#ff758f" />
+                            <stop offset="100%" stop-color="#b5173c" />
+                        </linearGradient>
+                        <linearGradient id="brokenRightGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#e63946" />
+                            <stop offset="100%" stop-color="#800f2f" />
+                        </linearGradient>
+                    </defs>
+                    <path class="broken-left-half" d="M18 7.2 C17 5.1 14.7 3.5 11.8 3.5 C7.3 3.5 3.5 7.2 3.5 12 C3.5 22.8 18 32 18 32 L16.2 24.5 L20.5 18.5 L15.2 13.8 Z" fill="url(#brokenLeftGrad)" />
+                    <path class="broken-right-half" d="M18 7.2 L15.2 13.8 L20.5 18.5 L16.2 24.5 L18 32 C18 32 32.5 22.8 32.5 12 C32.5 7.2 28.7 3.5 24.2 3.5 C21.3 3.5 19 5.1 18 7.2 Z" fill="url(#brokenRightGrad)" />
+                    <path class="crack-bolt" d="M18 7.2 L15.2 13.8 L20.5 18.5 L16.2 24.5 L18 32" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+                </svg>
+            `;
+        }
+
+        let isTransitioning = false;
+
+        function startHoverHeart(type) {
+            if (isTransitioning) return;
+            const overlay = document.getElementById('heartbeatOverlay');
+            const heartBox = document.getElementById('beatingHeartContent');
+
+            overlay.className = 'heartbeat-overlay active ' + type;
+            heartBox.innerHTML = type === 'love' ? getLoveHeartSVG() : getBrokenHeartSVG();
+        }
+
+        function stopHoverHeart() {
+            if (isTransitioning) return;
+            const overlay = document.getElementById('heartbeatOverlay');
+            overlay.className = 'heartbeat-overlay';
+        }
+
+        function acceptApology() {
+            isTransitioning = true;
+            const overlay = document.getElementById('heartbeatOverlay');
+            const heartBox = document.getElementById('beatingHeartContent');
+
+            overlay.className = 'heartbeat-overlay active love';
+            heartBox.innerHTML = getLoveHeartSVG();
+
+            setTimeout(() => {
+                overlay.className = 'heartbeat-overlay';
+                isTransitioning = false;
+
+                document.body.classList.remove('sad-mode', 'broken-phone-mode');
+                document.body.classList.add('white-mode');
+
+                document.getElementById('stage3').classList.remove('active');
+                document.getElementById('stage4').classList.add('active');
+                updateResetBtnVisibility();
+
+                launchBeautifulHearts();
+            }, 1300);
+        }
+
+        function rejectApology() {
+            isTransitioning = true;
+            const overlay = document.getElementById('heartbeatOverlay');
+            const heartBox = document.getElementById('beatingHeartContent');
+
+            overlay.className = 'heartbeat-overlay active sad';
+            heartBox.innerHTML = getBrokenHeartSVG();
+
+            setTimeout(() => {
+                overlay.className = 'heartbeat-overlay';
+                isTransitioning = false;
+
+                document.body.classList.remove('white-mode', 'broken-phone-mode');
+                document.body.classList.add('sad-mode');
+
+                document.getElementById('stage3').classList.remove('active');
+                document.getElementById('stage5').classList.add('active');
+                updateResetBtnVisibility();
+
+                startRainAndBrokenHearts();
+            }, 1250);
+        }
+
+        function resetToChoice() {
+            if (rainInterval) clearInterval(rainInterval);
+            if (brokenHeartInterval) clearInterval(brokenHeartInterval);
+            document.getElementById('rainLayer').innerHTML = '';
+            document.getElementById('heartsLayer').innerHTML = '';
+
+            document.body.classList.remove('sad-mode', 'white-mode', 'broken-phone-mode');
+            document.getElementById('stage5').classList.remove('active');
+            document.getElementById('stage3').classList.add('active');
+            updateResetBtnVisibility();
+        }
+
+        function launchBeautifulHearts() {
+            const layer = document.getElementById('heartsLayer');
+            layer.innerHTML = '';
+
+            const heartColors = [
+                { main: '#e63946', shine: '#ff8fa3' },
+                { main: '#ff4d6d', shine: '#ffb3c1' },
+                { main: '#ff758f', shine: '#ffd6e0' },
+                { main: '#d90429', shine: '#ff758f' },
+                { main: '#ff85a1', shine: '#ffe5ec' },
+                { main: '#f72585', shine: '#ff9ebb' }
+            ];
+
+            function createHeart() {
+                const palette = heartColors[Math.floor(Math.random() * heartColors.length)];
+                const size = Math.floor(Math.random() * 22 + 18);
+                const duration = (Math.random() * 2.5 + 3.8).toFixed(2);
+                const sway = Math.floor(Math.random() * 50 - 25) + 'px';
+
+                const wrapper = document.createElement('div');
+                wrapper.className = 'svg-heart';
+                wrapper.style.left = Math.random() * 94 + 'vw';
+                wrapper.style.width = size + 'px';
+                wrapper.style.height = size + 'px';
+                wrapper.style.animationDuration = duration + 's';
+                wrapper.style.setProperty('--sway', sway);
+
+                wrapper.innerHTML = `
+                    <svg viewBox="0 0 32 32" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M16 28.5C16 28.5 3 20.2 3 10.8C3 6.5 6.4 3.2 10.5 3.2C13.1 3.2 15.1 4.6 16 6.5C16.9 4.6 18.9 3.2 21.5 3.2C25.6 3.2 29 6.5 29 10.8C29 20.2 16 28.5 16 28.5Z" fill="${palette.main}"/>
+                        <path d="M8.5 7.5C7 8.5 6.2 10.2 6.5 12" stroke="${palette.shine}" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+                    </svg>
+                `;
+
+                layer.appendChild(wrapper);
+                setTimeout(() => wrapper.remove(), parseFloat(duration) * 1000);
+            }
+
+            for (let i = 0; i < 28; i++) {
+                setTimeout(createHeart, i * 120);
+            }
+            if (happyHeartInterval) clearInterval(happyHeartInterval);
+            happyHeartInterval = setInterval(createHeart, 320);
+        }
+
+        function startFallingBrokenHeartsOnly() {
+            const heartsLayer = document.getElementById('heartsLayer');
+            heartsLayer.innerHTML = '';
+
+            function createFallingBrokenHeart() {
+                const size = Math.floor(Math.random() * 22 + 22);
+                const duration = (Math.random() * 2.2 + 3.0).toFixed(2);
+                const sway = Math.floor(Math.random() * 48 - 24) + 'px';
+
+                const wrapper = document.createElement('div');
+                wrapper.className = 'falling-broken-heart';
+                wrapper.style.left = Math.random() * 94 + 'vw';
+                wrapper.style.width = size + 'px';
+                wrapper.style.height = size + 'px';
+                wrapper.style.animationDuration = duration + 's';
+                wrapper.style.setProperty('--sway', sway);
+
+                wrapper.innerHTML = `
+                    <svg viewBox="0 0 36 36" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M18 7.2 C17 5.1 14.7 3.5 11.8 3.5 C7.3 3.5 3.5 7.2 3.5 12 C3.5 22.8 18 32 18 32 L16.2 24.5 L20.5 18.5 L15.2 13.8 Z" fill="#ff2a4b" transform="translate(-1.3, 0) rotate(-7 18 28)"/>
+                        <path d="M18 7.2 L15.2 13.8 L20.5 18.5 L16.2 24.5 L18 32 C18 32 32.5 22.8 32.5 12 C32.5 7.2 28.7 3.5 24.2 3.5 C21.3 3.5 19 5.1 18 7.2 Z" fill="#b5173c" transform="translate(1.3, 1) rotate(8 18 28)"/>
+                    </svg>
+                `;
+
+                heartsLayer.appendChild(wrapper);
+                setTimeout(() => wrapper.remove(), parseFloat(duration) * 1000);
+            }
+
+            for (let i = 0; i < 22; i++) {
+                setTimeout(createFallingBrokenHeart, i * 130);
+            }
+            if (brokenHeartInterval) clearInterval(brokenHeartInterval);
+            brokenHeartInterval = setInterval(createFallingBrokenHeart, 340);
+        }
+
+        function startRainAndBrokenHearts() {
+            const rainLayer = document.getElementById('rainLayer');
+            rainLayer.innerHTML = '';
+
+            function createRainDrop() {
+                const drop = document.createElement('div');
+                drop.className = 'rain-drop';
+                drop.style.left = Math.random() * 105 + 'vw';
+                const dur = (Math.random() * 0.45 + 0.55).toFixed(2);
+                drop.style.animationDuration = dur + 's';
+                drop.style.opacity = (Math.random() * 0.5 + 0.35).toFixed(2);
+                rainLayer.appendChild(drop);
+                setTimeout(() => drop.remove(), parseFloat(dur) * 1000);
+            }
+
+            for (let i = 0; i < 65; i++) {
+                setTimeout(createRainDrop, i * 20);
+            }
+            if (rainInterval) clearInterval(rainInterval);
+            rainInterval = setInterval(createRainDrop, 35);
+
+            startFallingBrokenHeartsOnly();
+        }
+    </script>
+</body>
+</html>
+
+
